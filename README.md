@@ -76,7 +76,7 @@ podman run -d --name flame-cn -p 5005:5005 \
 - 🌤 **和风天气（QWeather）Provider** — 作为**服务端**天气源，支持 **Ed25519 JWT 动态签发**（token 自动缓存与续签），同时保留 API Key 兼容。
 - 🎨 **上游主题机制保持不变** — 16 套内置主题 + 自定义主题编辑器，与上游行为一致，可随时回原版外观。
 - 🔐 **凭据只在服务端** — API Host / Credential ID / JWT / 私钥永不进入浏览器、响应体或前端 bundle。
-- 🧩 **零新增依赖** — 未新增任何 npm 依赖，未改动 `.docker/Dockerfile`、天气数据模型与天气 UI 结构。
+- 🧩 **当前正式版零新增依赖** — `v2.4.0-zh.3` 未新增任何 npm 依赖，未改动 `.docker/Dockerfile`、天气数据模型与天气 UI 结构（下一版本的启动方式调整见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
 - 🐳 **Docker 集成保持上游原样** — 本分支**没有**为 Podman 做 Docker 集成适配（详见 [Configuration](#configuration)）。
 
 > **下一版本（开发中，尚未随 `v2.4.0-zh.3` 发布）**：站点图标（Favicon）自动发现/安全抓取/缓存/手动刷新、壁纸上传与恢复默认、强制强密码与非 root 运行、登录限流与更严格的静态文件边界等。详见 [docs/UPCOMING.md](docs/UPCOMING.md)。
@@ -127,7 +127,7 @@ docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
 podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
 ```
 
-- 构建使用的是**仓库内未修改的** `.docker/Dockerfile`。
+- 当前正式版构建使用的是**仓库内未修改的** `.docker/Dockerfile`（下一版本会调整启动方式，详见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
 - `--network=host` 只有 Podman 需要；Docker 直接构建即可。
 
 ### 4. 启动容器
@@ -280,7 +280,7 @@ docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
 再取消 `build:` 两行的注释，然后 `docker compose up -d --build`。
 
 > 只有 Podman 构建时需要额外加 `--network=host`，Docker 不需要。
-> 构建用的是仓库内**未修改**的 `.docker/Dockerfile`。
+> 当前正式版构建用的是仓库内**未修改**的 `.docker/Dockerfile`；下一版本启动方式调整见 [docs/UPCOMING.md](docs/UPCOMING.md)。
 
 ### 运行已发布镜像（不用 compose）
 
@@ -796,7 +796,7 @@ git checkout v2.4.0-zh.3
 - 上游项目：[pawelmalak/flame](https://github.com/pawelmalak/flame)（本项目基于其 `v2.4.0` / `3e03c25`）
 - 上游官方镜像：`pawelmalak/flame`（原版，**不含**中文界面与 QWeather）
 - 本分支镜像：`ghcr.io/willfunniers/flame-cn`
-- 本分支目的：在不破坏上游结构的前提下提供中文界面、独立壁纸与和风天气支持。为了让上游同步保持容易，本分支**未修改** `.docker/Dockerfile`、`package.json` 依赖、天气数据模型与天气 UI 结构。
+- 本分支目的：在不破坏上游结构的前提下提供中文界面、独立壁纸与和风天气支持。为了让上游同步保持容易，**当前正式版 `v2.4.0-zh.3`** 未修改 `.docker/Dockerfile`、`package.json` 依赖、天气数据模型与天气 UI 结构；下一版本为保证非 root 运行会调整启动方式与 `.docker/Dockerfile`（详见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
 - 许可证：见 [LICENSE.md](LICENSE.md)（MIT，沿用上游）
 - 第三方素材说明：[THIRD-PARTY-ASSETS.md](THIRD-PARTY-ASSETS.md)
 

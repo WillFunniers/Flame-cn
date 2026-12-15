@@ -11,7 +11,8 @@
 ## 报告安全问题
 
 - **请勿在公开 Issue 中披露漏洞细节、密码、Token、私钥或其他凭据。**
-- 优先使用 GitHub 的 **Security Advisories**（仓库页面 → Security → Report a vulnerability）私下报告；或通过仓库所有者提供的私下渠道联系维护者。
+- 优先使用 GitHub 的 **Security Advisories / Private Vulnerability Reporting**（仓库页面 → Security → Report a vulnerability）私下报告。
+- **若该入口暂不可用**（仓库可能尚未启用 Private Vulnerability Reporting）：请通过仓库所有者 GitHub 主页公开的联系方式私下联系维护者，或先开一个**不含漏洞细节与凭据**的 Issue，请维护者提供私报渠道；切勿在公开 Issue 中粘贴漏洞细节或凭据。
 - 报告请包含：受影响版本/commit、复现步骤、影响范围、可能的缓解方式（如有）。
 - 请对日志、截图、配置中的凭据做脱敏处理；**不要**发送真实密码、JWT、API Key 或私钥。
 - 本仓库为个人维护的开源分支，不承诺 SLA 或赏金；但会尽力确认与修复。
@@ -22,7 +23,7 @@
 - **不要把 5005 端口直接暴露到公网**：使用反向代理 + HTTPS，必要时叠加 VPN。
 - **凭据只走服务端**：QWeather API Host / Credential ID / 私钥不要进入浏览器、前端 bundle 或公开仓库。
 - **不要用 `-e KEY=value` 传递凭据**：使用 `--env-file` 或只读 secret 挂载，避免出现在 `ps`、`docker inspect` 与 shell 历史中。
-- **私钥不入 Git**：QWeather 私钥放在仓库目录之外；仓库不包含任何真实密钥或凭据。
+- **私钥不入 Git**：QWeather 私钥放在仓库目录之外。**当前版本树**不包含任何真实密钥或凭据；如你使用过旧版本/旧镜像的默认或示例配置，请按上文升级与轮换建议处理。
 - **保护数据目录**：`data/` 含数据库、上传文件与 `.secret`（用于签发登录 token），备份文件请妥善保管；不要删除 `DATA_DIR`。
 - **升级/轮换**：如曾使用旧版本的默认/示例配置，请升级到当前版本并更换登录密码；如需使所有既有登录会话失效，请停止服务后轮换 `data/.secret`（所有用户需重新登录）。
 - **旧镜像/旧部署**：如果你仍运行较早的镜像或部署，请升级到当前正式版，并确保登录密码与 JWT 密钥（`data/.secret`）不是公开/示例值。
