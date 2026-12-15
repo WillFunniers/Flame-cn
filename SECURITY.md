@@ -12,7 +12,7 @@
 
 - **请勿在公开 Issue 中披露漏洞细节、密码、Token、私钥或其他凭据。**
 - 优先使用 GitHub 的 **Security Advisories / Private Vulnerability Reporting**（仓库页面 → Security → Report a vulnerability）私下报告。
-- **若该入口暂不可用**（仓库可能尚未启用 Private Vulnerability Reporting）：请通过仓库所有者 GitHub 主页公开的联系方式私下联系维护者，或先开一个**不含漏洞细节与凭据**的 Issue，请维护者提供私报渠道；切勿在公开 Issue 中粘贴漏洞细节或凭据。
+- **若该入口暂不可用**（仓库可能尚未启用 Private Vulnerability Reporting）：请**先开一个不含漏洞细节、复现步骤与凭据的 Issue**，仅说明「需要私下报告安全问题的渠道」，请维护者启用私报渠道或与你私下联系；在获得私下渠道前，**不要在公开 Issue 中描述漏洞细节或粘贴凭据**。
 - 报告请包含：受影响版本/commit、复现步骤、影响范围、可能的缓解方式（如有）。
 - 请对日志、截图、配置中的凭据做脱敏处理；**不要**发送真实密码、JWT、API Key 或私钥。
 - 本仓库为个人维护的开源分支，不承诺 SLA 或赏金；但会尽力确认与修复。
