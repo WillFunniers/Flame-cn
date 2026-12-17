@@ -6,7 +6,7 @@
 >
 > **当前正式版本：`v2.4.0-zh.3`** · 基于上游 Flame `v2.4.0`（`3e03c25`）
 >
-> **项目状态（2026-12）**：项目仍在积极维护。下一版本正在开发中，已完成站点图标（Favicon）安全抓取与缓存、壁纸上传/恢复默认，以及登录与部署安全加固等改进；**这些改动尚未包含在当前正式版 `v2.4.0-zh.3` 中**，详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) 的「未发布」章节。当前正式版可继续稳定使用。
+> **项目状态（2026-12）**：项目仍在积极维护。下一版本正在开发与集成验证中，已集成站点图标（Favicon）安全抓取与缓存、壁纸上传/恢复默认，以及登录与部署安全加固等改进；**这些改动尚未包含在当前正式版 `v2.4.0-zh.3` 中，尚未发布**，详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) 的「未发布」章节。当前正式版可继续稳定使用。
 >
 > | 文档 | 说明 |
 > |---|---|
@@ -65,7 +65,7 @@ podman run -d --name flame-cn -p 5005:5005 \
 ```
 
 > **想从源码构建**（改了代码、或想完全离线自建）见 [从源码构建](#从源码构建) 一节；
-> 镜像 `ghcr.io/willfunniers/flame-cn` 由仓库的 GitHub Actions 在每次打 tag 时自动构建发布。
+> 镜像 `ghcr.io/willfunniers/flame-cn` 由仓库的 GitHub Actions 在打 tag 时自动构建发布（当前已发布镜像为 `v2.4.0-zh.3` 与 `latest`）。
 
 ---
 
@@ -161,7 +161,7 @@ http://<这台主机的IP>:5005
 
 ## Docker
 
-镜像已发布在 **`ghcr.io/willfunniers/flame-cn`**，由仓库的 GitHub Actions 在每次打 tag 时自动构建。
+镜像已发布在 **`ghcr.io/willfunniers/flame-cn`**，由仓库的 GitHub Actions 在打 tag 时自动构建（当前仅 `v2.4.0-zh.3` 与 `latest` 可用）。
 所以**默认不需要源码、不需要本地构建** —— 下面三种方式任选。
 
 ### 面板部署：Arcane / Portainer / Dockge（最省事）
@@ -250,11 +250,13 @@ docker compose --env-file .env.local up -d        # 改配置 / 换 tag 后重�
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `FLAME_PASSWORD` | `please-change-me` | 登录密码，**务必修改** |
+| `FLAME_PASSWORD` | **必须设置** | 登录密码；未设置/空/`flame_password`/`please-change-me` 时生产容器拒绝启动 |
 | `FLAME_PORT` | `5005` | 对外端口 |
 | `DATA_DIR` | `./flame-data` | 数据目录（宿主路径） |
 | `QWEATHER_SECRETS_DIR` | `./secrets` | 私钥目录（只读挂到容器 `/run/secrets`） |
 | `QWEATHER_*` | 空 | 见 [QWeather](#qweather) 章节 |
+
+> 非 root 运行要求 QWeather 私钥/密码文件对容器 UID 1000 可读；详见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 
 > **镜像版本不是变量** —— 它写在 `compose.yaml` 的 `image:` 那一行（字面 tag），换版本直接改那一行。
 > 之所以不写成 `${FLAME_VERSION}`，是因为部分面板（如 Arcane）不对 `image:` 做变量插值，
@@ -472,7 +474,7 @@ loginctl enable-linger "$USER"     # 未登录时也能启动
 mkdir -p ~/qweather && cd ~/qweather
 openssl genpkey -algorithm ED25519 -out ed25519-private.pem
 openssl pkey -pubout -in ed25519-private.pem > ed25519-public.pem
-chmod 600 ed25519-private.pem
+chown 1000:1000 ed25519-private.pem && chmod 600 ed25519-private.pem
 cat ed25519-public.pem        # 复制这段公钥，下一步粘贴到控制台
 ```
 
@@ -498,7 +500,7 @@ cat ed25519-public.pem        # 复制这段公钥，下一步粘贴到控制台
 ```bash
 mkdir -p /srv/flame-secrets
 cp ~/qweather/ed25519-private.pem /srv/flame-secrets/
-chmod 600 /srv/flame-secrets/ed25519-private.pem
+chown 1000:1000 /srv/flame-secrets/ed25519-private.pem && chmod 600 /srv/flame-secrets/ed25519-private.pem
 ```
 
 2. 在面板的**变量**里加这些（Arcane：Customization → **Variables**；Portainer：stack 的 Environment variables）：
@@ -532,7 +534,7 @@ QWEATHER_PRIVATE_KEY_PATH=/run/secrets/ed25519-private.pem
 ```bash
 mkdir -p secrets
 cp ~/qweather/ed25519-private.pem secrets/
-chmod 600 secrets/ed25519-private.pem
+chown 1000:1000 secrets/ed25519-private.pem && chmod 600 secrets/ed25519-private.pem
 ```
 
 2. 写 `.env.local`（`cp .env.example .env.local` 后编辑）：
@@ -566,7 +568,7 @@ QWEATHER_DEVELOPER_ID=<developer-id>
 QWEATHER_PROJECT_ID=<project-id>
 QWEATHER_PRIVATE_KEY_PATH=/run/secrets/qweather_ed25519.pem
 EOF
-chmod 600 ~/qweather/qweather.env
+chown 1000:1000 ~/qweather/qweather.env && chmod 600 ~/qweather/qweather.env
 
 docker rm -f flame-cn
 docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
@@ -593,7 +595,7 @@ docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
 | 状态显示「未配置」 | `QWEATHER_AUTH_MODE` 未设或值不对（**必填**）。JWT 模式还要求 `KEY_ID`/`DEVELOPER_ID`/`PROJECT_ID`/`PRIVATE_KEY_PATH` 四项齐全 |
 | **环境变量都填对了、状态里 `qweather.configured` 也是 `true`，但天气就是不出来**（手动更新报 `Weather provider is not configured`，HTTP 500） | **还差最后一步：去设置页把「天气服务」切成「和风天气」并保存。** 环境变量只代表"凭据可用"，**用不用这个源由设置页决定**，默认仍是上游 WeatherAPI.com |
 | 状态「未配置」但你确实填了 Host | 用的是旧公共地址（`api.qweather.com` 等），会被直接拒绝 —— 换成专属 Host |
-| 容器日志报私钥读不到 / 权限错误 | `QWEATHER_PRIVATE_KEY_PATH` 与挂载目标不一致，或容器内不可读。确认路径一致、宿主机上 `chmod 600`、挂载带 `:ro` |
+| 容器日志报私钥读不到 / 权限错误 | `QWEATHER_PRIVATE_KEY_PATH` 与挂载目标不一致，或容器内不可读。确认路径一致、宿主机文件对容器 UID 1000 可读（如 `chown 1000:1000` + `chmod 600`，或 `chmod 644`）、挂载带 `:ro` |
 | 认证失败（上游返回 HTTP 401） | 凭据 ID / 开发者 ID / 项目 ID 抄错，或公钥没有成功上传到控制台 |
 | 状态「已配置」但天气是 0°C 或空白 | 检查设置页的**经纬度**（纬度必须在 -90~90），改完点一次「立即更新」 |
 | 想让面板里的私钥换位置 | 只需改 `QWEATHER_SECRETS_DIR`，然后重新部署 |
@@ -633,7 +635,7 @@ Flame 沿用了上游的 docker-secret 支持：**挂在 `/run/secrets/` 下的�
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `PORT` | `5005` | Web 监听端口（容器内） |
-| `PASSWORD` | `flame_password` | 登录密码。**务必修改**；Flame 不在界面上保存或显示它 |
+| `PASSWORD` | **必须设置** | 登录密码；生产默认密码已禁用；Flame 不在界面上保存或显示它 |
 | `PASSWORD_FILE` | — | 从文件读取密码（配合 docker/podman secret 使用） |
 | `NODE_ENV` | `production`（镜像内置） | 运行模式；`development` 会输出更多日志 |
 | `QWEATHER_API_HOST` | — | 和风天气专属 API Host（不含 `https://`、不含路径） |
@@ -762,17 +764,21 @@ docker start flame-cn           # Podman 用户换成：podman start flame-cn
 | 版本 | 说明 |
 |---|---|
 | **`v2.4.0-zh.3`** | **当前正式版本。** 修复真实和风天气 API 响应格式不匹配（天气显示 0°C 的问题），已在真实专属 API Host + 真实 JWT 凭据下完成 HTTP 200 验证 |
-| `v2.4.0-zh.2` | 首个引入 Ed25519 JWT 认证与凭据安全加固的候选版本 |
-| `v2.4.0-zh.1` | 中文界面 + 独立壁纸层 + 上游主题机制恢复 |
+| `v2.4.0-zh.2` | 历史上的开发候选版本（2026-09-30 记录）；**未创建对应 Git tag、GitHub Release 或 GHCR 镜像**，不作为正式发布版本 |
+| `v2.4.0-zh.1` | 中文界面 + 独立壁纸层 + 上游主题机制恢复；Git tag 存在，但 GHCR 无对应镜像 |
+
+> **发布记录核对**：当前同时具备 Git tag、GitHub Release 与 GHCR 镜像的正式版本只有 `v2.4.0-zh.3`；`v2.4.0-zh.2` 为历史开发候选（无 tag/Release/镜像），`v2.4.0-zh.1` 仅有 tag。详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 ### 容器镜像
 
-每次打 tag，GitHub Actions 会自动构建并发布镜像到 GitHub Container Registry：
+打 tag 会触发 GitHub Actions 自动构建并发布镜像到 GitHub Container Registry（当前正式镜像为 `v2.4.0-zh.3`；较早版本无 GHCR 镜像）：
 
 | 镜像 tag | 对应 |
 |---|---|
 | `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3` | 当前正式版本（**推荐用这个**） |
 | `ghcr.io/willfunniers/flame-cn:latest` | 跟随最新的 `v*` tag |
+
+> 当前 GHCR 仅提供 `v2.4.0-zh.3` 与 `latest`（两者指向同一 digest）；`v2.4.0-zh.2` 与 `v2.4.0-zh.1` 无可拉取镜像。
 
 ```bash
 docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3

@@ -9,7 +9,7 @@
 
 ## 未发布（下一版本开发中）
 
-> 以下改动已在开发分支完成并通过测试，**尚未包含在当前正式版 `v2.4.0-zh.3` 中**。发布前请以正式 tag 与 Release 说明为准；升级注意见 [docs/UPCOMING.md](docs/UPCOMING.md)。
+> 以下改动已在集成分支完成并通过本地验证（2026-12-17），**尚未发布、尚未包含在当前正式版 `v2.4.0-zh.3` 中**；版本号待项目所有者批准。发布前请以正式 tag、Release 说明与 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md) 为准；升级注意见 [docs/UPCOMING.md](docs/UPCOMING.md)。
 
 ### 新增
 
@@ -34,17 +34,20 @@
 - 勿用 `-e KEY=value` 在命令行传凭据；使用 `--env-file` 与只读挂载。
 - 单实例部署建议：Favicon 限流/并发与登录限流为进程内实现；详见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 
-### 测试与验证（开发分支，2026-12）
+### 测试与验证（集成分支，2026-12-17）
 
-- 后端测试：Node 20 / Node 24 下 **239 项通过**（公开仓库测试集；另有 26 项 TLS/HTTPS 用例因含测试私钥 fixture 不随公开仓库发布，不在上述统计内）。
-- 前端：Jest **17 项通过**；生产构建成功。
-- 以上为开发分支验证结果，**不代表当前正式版已包含**；发布前将在目标 tag 上重新执行测试与构建。
+- 后端测试：Node 20 / Node 24 下公开测试集 **239/239 通过**；另在本地隔离环境运行 **26 项 TLS/HTTPS 用例全部通过**（合计 **265/265**；该 26 项含测试私钥 fixture，不随公开仓库发布、公开 CI 不运行）。
+- 前端：Jest **17/17 通过**；普通生产构建通过；`CI=true` 构建因仓库既有 25 个 ESLint warnings 被当作错误而失败（与 main 基线相同；本次仅移除集成新增的 1 个未使用导入 warning，未关闭规则；正式发布前需所有者决定是否作为发布阻断项或另行修复）。
+- Docker：本地构建通过（未推送 GHCR）；容器冒烟通过（非 root、强密码 fail-closed、`PASSWORD_FILE`、登录/令牌校验、受保护端点 401、favicon 私网拒绝、壁纸上传/静态访问/恢复默认/非法图片拒绝）。
+- 真实外网 / QWeather 真实凭据未在本次集成验证中重新执行；以上为集成分支验证结果，**不代表当前正式版已包含**；发布前将在目标 tag 上重新执行。
 
 ---
 
 ## v2.4.0-zh.3 — 2026-10-03
 
-tag `v2.4.0-zh.3` · 上一个发布：`v2.4.0-zh.2`
+tag `v2.4.0-zh.3` · 上一个正式发布：无（`v2.4.0-zh.2` 为历史开发候选，未创建 tag/Release/镜像）
+
+> **发布记录核对（2026-12）**：`v2.4.0-zh.3` 是当前唯一同时具备 Git tag、GitHub Release 与 GHCR 镜像的正式版本（tag → `0db1890`；GHCR `v2.4.0-zh.3` 与 `latest` 同一 digest）。GitHub Release 的历史 `target_commitish` 字段与 tag 实际提交不一致，以 tag 指向的提交与镜像 digest 为准；详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 ### 修复
 
@@ -91,9 +94,9 @@ tag `v2.4.0-zh.3` · 上一个发布：`v2.4.0-zh.2`
 
 ---
 
-## v2.4.0-zh.2 — 2026-09-30
+## v2.4.0-zh.2 — 2026-09-30（历史开发候选，未发布）
 
-tag `v2.4.0-zh.2` · 上一个发布：`v2.4.0-zh.1`
+> **发布记录核对（2026-12）**：当前仓库**没有** `v2.4.0-zh.2` 的 Git tag、GitHub Release 或 GHCR 镜像；以下保留历史开发记录，**不作为正式发布版本**。正式版本记录见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 本次发布的主题是**和风天气（QWeather）的 Ed25519 JWT 动态认证**，以及围绕它的凭据安全加固。
 
@@ -156,6 +159,8 @@ tag `v2.4.0-zh.2` · 上一个发布：`v2.4.0-zh.1`
 ## v2.4.0-zh.1 — Phase 1 / Phase 1.1
 
 tag `v2.4.0-zh.1` → 后续同分支提交（`v2.4.0-zh.2` 的前置改动）
+
+> **发布记录核对（2026-12）**：Git tag `v2.4.0-zh.1` 存在，但无对应 GitHub Release 或 GHCR 镜像（当前 GHCR 仅有 `v2.4.0-zh.3` 与 `latest`）；以下保留历史记录。详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 ### 新增
 
