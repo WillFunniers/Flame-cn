@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { Dispatch } from 'redux';
 import { applyAuth } from '../../utility';
 import { ApiResponse, WallpaperStatus } from '../../interfaces';
 
