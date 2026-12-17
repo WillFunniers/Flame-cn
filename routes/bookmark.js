@@ -2,7 +2,14 @@ const express = require('express');
 const router = express.Router();
 
 // middleware
-const { upload, auth, requireAuth } = require('../middleware');
+const {
+  upload,
+  auth,
+  requireAuth,
+  faviconRateLimit,
+  faviconConcurrency,
+} = require('../middleware');
+const refreshFavicon = require('../controllers/bookmarks/refreshFavicon');
 
 const {
   createBookmark,
@@ -25,5 +32,14 @@ router
   .delete(auth, requireAuth, deleteBookmark);
 
 router.route('/0/reorder').put(auth, requireAuth, reorderBookmarks);
+
+router.post(
+  '/:id/favicon/refresh',
+  auth,
+  requireAuth,
+  faviconRateLimit(),
+  faviconConcurrency(),
+  refreshFavicon
+);
 
 module.exports = router;

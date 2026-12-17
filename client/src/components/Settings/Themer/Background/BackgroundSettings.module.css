@@ -1,0 +1,54 @@
+.WallpaperPanel {
+  margin: 12px 0 20px;
+}
+
+.WallpaperPreview {
+  width: 100%;
+  max-width: 520px;
+  max-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: var(--color-background);
+}
+
+.WallpaperPreview img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.WallpaperDefault {
+  padding: 32px 16px;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.WallpaperActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.WallpaperActions input[type='file'] {
+  max-width: 100%;
+}
+
+.WallpaperHint {
+  font-size: 12px;
+  opacity: 0.8;
+  flex-basis: 100%;
+}
+
+.WallpaperError {
+  color: #ff6b6b;
+  font-size: 13px;
+}
+
+.WallpaperSuccess {
+  color: #4caf50;
+  font-size: 13px;
+}

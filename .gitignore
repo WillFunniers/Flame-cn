@@ -1,10 +1,42 @@
-node_modules
-data
-public
-!client/public
-client/build
+# Dependencies and build output
+node_modules/
+client/node_modules/
+client/build/
+client/build2/
+coverage/
+.nyc_output/
 
-# 用户自己的配置与密钥 —— 绝不入库
-.env.local
+# Runtime data, uploads, cache and databases
+data/
 flame-data/
 secrets/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local/IDE/OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.part
+*.pid
+
+# Public build directory, but keep client/public sources
+public/
+!client/public/

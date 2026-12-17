@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import classes from './AppCard.module.css';
 import { Icon } from '../../UI';
 import { iconParser, isImage, isSvg, isUrl, urlParser } from '../../../utility';
@@ -19,11 +20,16 @@ export const AppCard = ({ app }: Props): JSX.Element => {
   const { config } = useSelector((state: State) => state.config);
 
   const [displayUrl, redirectUrl] = urlParser(app.url);
+  const [broken, setBroken] = useState(false);
+
+  useEffect(() => {
+    setBroken(false);
+  }, [app.icon]);
 
   let iconEl: JSX.Element;
   const { icon } = app;
 
-  if (isImage(icon)) {
+  if (isImage(icon) && !broken) {
     const source = isUrl(icon) ? icon : `/uploads/${icon}`;
 
     iconEl = (
@@ -31,6 +37,7 @@ export const AppCard = ({ app }: Props): JSX.Element => {
         src={source}
         alt={t('apps.iconAlt', { name: app.name })}
         className={classes.CustomIcon}
+        onError={() => setBroken(true)}
       />
     );
   } else if (isSvg(icon)) {

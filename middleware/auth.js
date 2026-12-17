@@ -11,7 +11,7 @@ const auth = (req, res, next) => {
 
   if (token) {
     try {
-      jwt.verify(token, process.env.SECRET);
+      jwt.verify(token, process.env.SECRET, { algorithms: ['HS256'] });
       tokenIsValid = true;
     } catch {}
   }

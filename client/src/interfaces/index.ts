@@ -3,6 +3,8 @@ export * from './Theme';
 export * from './Api';
 export * from './Weather';
 export * from './Bookmark';
+export * from './Favicon';
+export * from './Wallpaper';
 export * from './Category';
 export * from './Notification';
 export * from './Config';

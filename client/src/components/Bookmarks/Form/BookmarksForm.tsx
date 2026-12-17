@@ -1,4 +1,10 @@
-import { useState, ChangeEvent, useEffect, FormEvent } from 'react';
+import {
+  useState,
+  ChangeEvent,
+  useEffect,
+  useRef,
+  FormEvent,
+} from 'react';
 
 // Redux
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,7 +22,13 @@ import { ModalForm, InputGroup, Button } from '../../UI';
 import classes from './Form.module.css';
 
 // Utils
-import { inputHandler, newBookmarkTemplate } from '../../../utility';
+import {
+  iconSource,
+  inputHandler,
+  isAutoIcon,
+  isImage,
+  newBookmarkTemplate,
+} from '../../../utility';
 
 // i18n
 import { useT } from '../../../i18n';
@@ -28,6 +40,8 @@ const FIELD_KEYS: Record<string, string> = {
   url: 'error.fieldUrl',
   icon: 'error.fieldIcon',
 };
+
+type IconPhase = 'idle' | 'loading' | 'success' | 'error' | 'manual';
 
 interface Props {
   modalHandler: () => void;
@@ -43,13 +57,50 @@ export const BookmarksForm = ({
   const { categories } = useSelector((state: State) => state.bookmarks);
 
   const dispatch = useDispatch();
-  const { addBookmark, updateBookmark, createNotification } =
-    bindActionCreators(actionCreators, dispatch);
+  const {
+    addBookmark,
+    updateBookmark,
+    createNotification,
+  } = bindActionCreators(actionCreators, dispatch);
 
   const [useCustomIcon, toggleUseCustomIcon] = useState<boolean>(false);
   const [customIcon, setCustomIcon] = useState<File | null>(null);
 
   const [formData, setFormData] = useState<NewBookmark>(newBookmarkTemplate);
+  const [iconPhase, setIconPhase] = useState<IconPhase>('idle');
+  const [iconErrorKey, setIconErrorKey] = useState<string>('');
+  const [previewBroken, setPreviewBroken] = useState<boolean>(false);
+  const [iconUrl, setIconUrl] = useState<string>('');
+  const requestSeq = useRef<number>(0);
+  const lastAutoUrl = useRef<string>('');
+  const autoTimer = useRef<number | null>(null);
+
+  const iconSourceValue =
+    formData.icon && isImage(formData.icon) && !previewBroken
+      ? iconSource(formData.icon)
+      : '';
+  const isAuto = isAutoIcon(formData.icon);
+  const isManual = Boolean(formData.icon) && !isAuto;
+  const staleAutoIcon = Boolean(
+    bookmark && isAuto && iconUrl !== '' && iconUrl !== formData.url.trim()
+  );
+
+  const clearAutoTimer = () => {
+    if (autoTimer.current !== null) {
+      window.clearTimeout(autoTimer.current);
+      autoTimer.current = null;
+    }
+  };
+
+  const resetFaviconState = () => {
+    requestSeq.current += 1;
+    clearAutoTimer();
+    lastAutoUrl.current = '';
+    setIconPhase('idle');
+    setIconErrorKey('');
+    setPreviewBroken(false);
+    setIconUrl('');
+  };
 
   // Load bookmark data if provided for editing
   useEffect(() => {
@@ -58,7 +109,23 @@ export const BookmarksForm = ({
     } else {
       setFormData(newBookmarkTemplate);
     }
+    setCustomIcon(null);
+    resetFaviconState();
+    setIconUrl(bookmark?.url || '');
+    // resetFaviconState is intentionally referenced by identity-free helpers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookmark]);
+
+  useEffect(() => {
+    setPreviewBroken(false);
+  }, [formData.icon]);
+
+  useEffect(() => {
+    return () => {
+      clearAutoTimer();
+      requestSeq.current += 1;
+    };
+  }, []);
 
   const inputChangeHandler = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -72,13 +139,128 @@ export const BookmarksForm = ({
     });
   };
 
+  const iconChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    requestSeq.current += 1;
+    clearAutoTimer();
+    setIconPhase(e.target.value.trim() ? 'manual' : 'idle');
+    setIconErrorKey('');
+    inputChangeHandler(e);
+  };
+
   const fileChangeHandler = (e: ChangeEvent<HTMLInputElement>): void => {
+    requestSeq.current += 1;
+    clearAutoTimer();
+    setIconPhase('manual');
+    setIconErrorKey('');
     if (e.target.files) {
       setCustomIcon(e.target.files[0]);
     }
   };
 
-  // Bookmarks form handler
+  const errorKeyFor = (err: any): string => {
+    const code = err?.response?.data?.code;
+    if (err?.response?.status === 401) return 'bookmarks.faviconErrorAuth';
+    if (err?.response?.status === 429) return 'bookmarks.faviconErrorRate';
+    if (code === 'ICON_NOT_FOUND' || err?.response?.status === 404) {
+      return 'bookmarks.faviconNotFound';
+    }
+    return 'bookmarks.faviconError';
+  };
+
+  const fetchFaviconPreview = async (rawUrl: string) => {
+    const url = rawUrl.trim();
+    if (!url || customIcon || useCustomIcon) return;
+    if (iconPhase === 'loading') return;
+    lastAutoUrl.current = url;
+    const seq = ++requestSeq.current;
+    setIconPhase('loading');
+    setIconErrorKey('');
+    try {
+      const data = await dispatch<any>(actionCreators.resolveFavicon(url));
+      if (seq !== requestSeq.current) return;
+      setFormData((prev) => ({ ...prev, icon: data.icon }));
+      setPreviewBroken(false);
+      setIconUrl(url);
+      setIconPhase('success');
+    } catch (err) {
+      if (seq !== requestSeq.current) return;
+      setIconPhase('error');
+      setIconErrorKey(errorKeyFor(err));
+    }
+  };
+
+  const refreshExistingIcon = async (force = false): Promise<void> => {
+    if (!bookmark) return;
+    const seq = ++requestSeq.current;
+    setIconPhase('loading');
+    setIconErrorKey('');
+    try {
+      const data = await dispatch<any>(
+        actionCreators.refreshBookmarkFavicon(bookmark.id, force)
+      );
+      if (seq !== requestSeq.current) return;
+      setFormData((prev) => ({ ...prev, icon: data.data.icon }));
+      setPreviewBroken(false);
+      setIconUrl(bookmark.url);
+      setIconPhase('success');
+    } catch (err: any) {
+      if (seq !== requestSeq.current) return;
+      const code = err?.response?.data?.code;
+      if (code === 'ICON_MANUAL_PROTECTED' && !force) {
+        const proceed = window.confirm(t('bookmarks.faviconManualProtected'));
+        if (proceed) {
+          await refreshExistingIcon(true);
+          return;
+        }
+        setIconPhase('manual');
+        setIconErrorKey('');
+        return;
+      }
+      setIconPhase('error');
+      setIconErrorKey(errorKeyFor(err));
+    }
+  };
+
+  const handleFaviconAction = async () => {
+    if (iconPhase === 'loading' || customIcon) return;
+    const url = formData.url.trim();
+    if (!url) {
+      createNotification({
+        title: t('notify.error'),
+        message: t('error.fieldEmpty', { field: t('error.fieldUrl') }),
+      });
+      return;
+    }
+
+    if (bookmark && url === bookmark.url.trim()) {
+      await refreshExistingIcon(false);
+      return;
+    }
+
+    if (isManual) {
+      const proceed = window.confirm(t('bookmarks.faviconManualProtected'));
+      if (!proceed) return;
+    }
+    await fetchFaviconPreview(url);
+  };
+
+  // Auto-fetch only for an empty icon and a new/changed URL. Manual icons and
+  // existing auto icons are never auto-fetched on render.
+  useEffect(() => {
+    if (customIcon || useCustomIcon || isManual || iconPhase === 'loading') return;
+    const url = formData.url.trim();
+    if (!formData.icon && url && lastAutoUrl.current !== url) {
+      clearAutoTimer();
+      autoTimer.current = window.setTimeout(() => {
+        if (lastAutoUrl.current !== url) fetchFaviconPreview(url);
+      }, 600);
+    }
+    return clearAutoTimer;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.url, formData.icon, customIcon, useCustomIcon, isManual]);
+
+  // Bookmarks form handler — deliberately synchronous: favicon network work
+  // never blocks or delays saving the bookmark.
   const formSubmitHandler = (e: FormEvent): void => {
     e.preventDefault();
 
@@ -123,14 +305,6 @@ export const BookmarksForm = ({
       // add new bookmark
       if (!checkCategory()) return;
 
-      if (formData.categoryId < 0) {
-        createNotification({
-          title: t('notify.error'),
-          message: t('error.selectCategory'),
-        });
-        return;
-      }
-
       if (customIcon) {
         const data = createFormData();
         addBookmark(data);
@@ -138,6 +312,7 @@ export const BookmarksForm = ({
         addBookmark(formData);
       }
 
+      resetFaviconState();
       setFormData({
         ...newBookmarkTemplate,
         categoryId: formData.categoryId,
@@ -160,6 +335,7 @@ export const BookmarksForm = ({
         });
       }
 
+      resetFaviconState();
       modalHandler();
     }
 
@@ -194,6 +370,11 @@ export const BookmarksForm = ({
           required
           value={formData.url}
           onChange={(e) => inputChangeHandler(e)}
+          onBlur={() => {
+            if (!customIcon && !isManual && !formData.icon) {
+              fetchFaviconPreview(formData.url);
+            }
+          }}
         />
       </InputGroup>
 
@@ -229,7 +410,7 @@ export const BookmarksForm = ({
             id="icon"
             placeholder="book-open-outline"
             value={formData.icon}
-            onChange={(e) => inputChangeHandler(e)}
+            onChange={iconChangeHandler}
           />
           <span>
             {t('ui.iconHint')}
@@ -238,6 +419,52 @@ export const BookmarksForm = ({
               {t('ui.clickForReference')}
             </a>
           </span>
+          {staleAutoIcon && (
+            <span className={classes.FaviconWarning}>
+              {t('bookmarks.faviconStaleWarning')}
+            </span>
+          )}
+          <div className={classes.FaviconRow}>
+            {iconSourceValue && (
+              <img
+                src={iconSourceValue}
+                alt={t('bookmarks.faviconPreviewAlt')}
+                className={classes.FaviconPreview}
+                onError={() => setPreviewBroken(true)}
+              />
+            )}
+            <Button
+              type="button"
+              click={handleFaviconAction}
+              disabled={iconPhase === 'loading'}
+            >
+              {iconPhase === 'loading'
+                ? t('bookmarks.faviconFetchingButton')
+                : isAuto
+                ? t('bookmarks.faviconRefetch')
+                : t('bookmarks.faviconFetch')}
+            </Button>
+            {iconPhase === 'loading' && (
+              <span role="status" aria-live="polite">
+                {t('bookmarks.faviconFetching')}
+              </span>
+            )}
+            {iconPhase === 'error' && (
+              <span role="alert" className={classes.FaviconError}>
+                {t(iconErrorKey || 'bookmarks.faviconError')}
+              </span>
+            )}
+            {isAuto && iconPhase !== 'error' && (
+              <span className={classes.FaviconBadge}>
+                {t('bookmarks.faviconAutoBadge')}
+              </span>
+            )}
+            {isManual && (
+              <span className={classes.FaviconBadge}>
+                {t('bookmarks.faviconManualBadge')}
+              </span>
+            )}
+          </div>
           <span
             onClick={() => toggleUseCustomIcon(!useCustomIcon)}
             className={classes.Switch}

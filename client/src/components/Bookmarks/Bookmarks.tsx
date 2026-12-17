@@ -141,11 +141,13 @@ export const Bookmarks = (props: Props): JSX.Element => {
   return (
     <Container>
       <Modal isOpen={modalIsOpen} setIsOpen={toggleModal}>
-        <Form
-          modalHandler={toggleModal}
-          contentType={formContentType}
-          inUpdate={isInUpdate}
-        />
+        {modalIsOpen && (
+          <Form
+            modalHandler={toggleModal}
+            contentType={formContentType}
+            inUpdate={isInUpdate}
+          />
+        )}
       </Modal>
 
       <Headline

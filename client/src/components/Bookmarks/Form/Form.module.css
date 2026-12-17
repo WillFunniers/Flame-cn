@@ -5,3 +5,38 @@
 .Switch:hover {
   cursor: pointer;
 }
+.FaviconRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.FaviconPreview {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  padding: 2px;
+}
+
+.FaviconBadge {
+  font-size: 12px;
+  opacity: 0.8;
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+
+.FaviconWarning,
+.FaviconError {
+  color: var(--color-accent);
+  font-size: 12px;
+  flex-basis: 100%;
+}
+
+.FaviconError {
+  color: #ff6b6b;
+}

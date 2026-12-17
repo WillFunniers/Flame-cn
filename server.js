@@ -14,6 +14,7 @@ const Sockets = require('./Sockets');
 // Utils
 const initApp = require('./utils/init');
 const Logger = require('./utils/Logger');
+const { assertSecureProductionPassword } = require('./utils/securityConfig');
 const logger = new Logger();
 
 (async () => {
@@ -21,6 +22,16 @@ const logger = new Logger();
 
   // Init app
   await initApp();
+
+  // Fail closed on missing/insecure production credentials, after docker
+  // secrets have been imported by initApp().
+  try {
+    assertSecureProductionPassword();
+  } catch (err) {
+    logger.log(err.message, 'ERROR');
+    process.exit(1);
+  }
+
   await connectDB();
   await associateModels();
   await jobs();
@@ -28,6 +39,14 @@ const logger = new Logger();
   // Create server for Express API and WebSockets
   const server = http.createServer();
   server.on('request', api);
+
+  const shutdown = (signal) => {
+    logger.log(`Received ${signal}; shutting down`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 
   // Register weatherSocket
   const weatherSocket = new Socket(server);

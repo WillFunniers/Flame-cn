@@ -18,6 +18,7 @@ const initSecret = () => {
 
     if (storedSecret) {
       process.env.SECRET = storedSecret;
+      try { fs.chmodSync(secretFullPath, 0o600); } catch (_) { /* best effort */ }
       logger.log(`Loaded JWT secret from ${secretLocation}`);
 
       return;
@@ -33,7 +34,7 @@ const initSecret = () => {
     fs.mkdirSync(dataDir, { recursive: true });
   }
 
-  fs.writeFileSync(secretFullPath, secret);
+  fs.writeFileSync(secretFullPath, secret, { mode: 0o600 });
   logger.log(`Generated new JWT secret and saved to ${secretLocation}`);
 };
 

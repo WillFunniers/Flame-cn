@@ -19,7 +19,9 @@ const errorHandler = (err, req, res, next) => {
 
   res.status(err.statusCode || 500).json({
     success: false,
+    ...(err instanceof ErrorResponse && err.code ? { code: err.code } : {}),
     error: error.message || 'Server Error',
+    ...(err instanceof ErrorResponse && err.details ? { details: err.details } : {}),
     // Already sanitized upstream (no key / token / host / URL).
     ...(err.qweather ? { qweather: err.qweather } : {}),
   });

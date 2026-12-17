@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 
 // Redux
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,11 +10,8 @@ import { Bookmark, Category } from '../../../interfaces';
 
 // Other
 import classes from './BookmarkCard.module.css';
-import { Icon } from '../../UI';
-import { iconParser, isImage, isSvg, isUrl, urlParser } from '../../../utility';
-
-// i18n
-import { useT } from '../../../i18n';
+import { BookmarkIcon } from '../BookmarkIcon/BookmarkIcon';
+import { urlParser } from '../../../utility';
 
 interface Props {
   category: Category;
@@ -23,8 +19,6 @@ interface Props {
 }
 
 export const BookmarkCard = (props: Props): JSX.Element => {
-  const t = useT();
-
   const { category, fromHomepage = false } = props;
 
   const {
@@ -54,43 +48,9 @@ export const BookmarkCard = (props: Props): JSX.Element => {
         {category.bookmarks.map((bookmark: Bookmark) => {
           const redirectUrl = urlParser(bookmark.url)[1];
 
-          let iconEl: JSX.Element = <Fragment></Fragment>;
-
-          if (bookmark.icon) {
-            const { icon, name } = bookmark;
-
-            if (isImage(icon)) {
-              const source = isUrl(icon) ? icon : `/uploads/${icon}`;
-
-              iconEl = (
-                <div className={classes.BookmarkIcon}>
-                  <img
-                    src={source}
-                    alt={t('bookmarks.iconAlt', { name })}
-                    className={classes.CustomIcon}
-                  />
-                </div>
-              );
-            } else if (isSvg(icon)) {
-              const source = isUrl(icon) ? icon : `/uploads/${icon}`;
-
-              iconEl = (
-                <div className={classes.BookmarkIcon}>
-                  <svg
-                    data-src={source}
-                    fill="var(--color-primary)"
-                    className={classes.BookmarkIconSvg}
-                  ></svg>
-                </div>
-              );
-            } else {
-              iconEl = (
-                <div className={classes.BookmarkIcon}>
-                  <Icon icon={iconParser(icon)} />
-                </div>
-              );
-            }
-          }
+          const iconEl = bookmark.icon ? (
+            <BookmarkIcon icon={bookmark.icon} name={bookmark.name} />
+          ) : null;
 
           return (
             <a

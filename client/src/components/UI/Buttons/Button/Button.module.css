@@ -11,3 +11,12 @@
   background-color: var(--color-accent);
   color: var(--color-background);
 }
+.Button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.Button:disabled:hover {
+  background-color: var(--color-background);
+  color: var(--color-primary);
+}
