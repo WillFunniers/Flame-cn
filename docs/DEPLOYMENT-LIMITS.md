@@ -1,6 +1,6 @@
 # Deployment Limits and Security Notes
 
-> **适用范围**：本文描述的是**下一版本（开发分支，尚未发布）**的部署边界与安全约束；当前正式版 `v2.4.0-zh.3` 的部署方式与行为以 README 与该版本发布说明为准。文中「安全加固」指下一版本将包含的强制强密码、非 root 运行、限流等改动。详见 [UPCOMING.md](UPCOMING.md)。
+> **适用范围**：本文描述 **`v2.4.0-zh.4`（当前正式版本，2026-12-17 发布）** 的部署边界与安全约束；当前正式版本的部署方式与行为以 README、GitHub Release 说明与 [RELEASE-RECORDS.md](RELEASE-RECORDS.md) 为准。文中「安全加固」指 `v2.4.0-zh.4` 引入的强制强密码、非 root 运行、限流等改动；上一正式版本 `v2.4.0-zh.3` 的部署方式与行为以该版本说明为准。详见 [UPCOMING.md](UPCOMING.md)。
 
 ---
 
@@ -108,4 +108,4 @@ forced-exit fallback. Use `docker stop --time 10` or longer.
   strong password is configured. This is intentional.
 ---
 
-_Last updated: 2026-12（开发分支文档；正式发布时可能调整）。_
+_Last updated: 2026-12-17（适用于 `v2.4.0-zh.4`）。_

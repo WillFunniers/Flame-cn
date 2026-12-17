@@ -7,9 +7,11 @@
 
 ---
 
-## 未发布（下一版本开发中）
+## v2.4.0-zh.4 — 2026-12-17
 
-> 以下改动已在集成分支完成并通过本地验证（2026-12-17），**尚未发布、尚未包含在当前正式版 `v2.4.0-zh.3` 中**；版本号待项目所有者批准。发布前请以正式 tag、Release 说明与 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md) 为准；升级注意见 [docs/UPCOMING.md](docs/UPCOMING.md)。
+tag `v2.4.0-zh.4` · 上一个正式发布：`v2.4.0-zh.3`
+
+> 本版本于 2026-12-17 发布；镜像 `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4` 与 `latest` 由该 tag 触发的工作流构建，发布制品对应关系与已知限制见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)；升级注意见 [docs/UPCOMING.md](docs/UPCOMING.md)。
 
 ### 新增
 
@@ -34,12 +36,13 @@
 - 勿用 `-e KEY=value` 在命令行传凭据；使用 `--env-file` 与只读挂载。
 - 单实例部署建议：Favicon 限流/并发与登录限流为进程内实现；详见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 
-### 测试与验证（集成分支，2026-12-17）
+### 测试与验证（v2.4.0-zh.4，2026-12-17）
 
 - 后端测试：Node 20 / Node 24 下公开测试集 **239/239 通过**；另在本地隔离环境运行 **26 项 TLS/HTTPS 用例全部通过**（合计 **265/265**；该 26 项含测试私钥 fixture，不随公开仓库发布、公开 CI 不运行）。
-- 前端：Jest **17/17 通过**；普通生产构建通过；`CI=true` 构建因仓库既有 25 个 ESLint warnings 被当作错误而失败（与 main 基线相同；本次仅移除集成新增的 1 个未使用导入 warning，未关闭规则；正式发布前需所有者决定是否作为发布阻断项或另行修复）。
-- Docker：本地构建通过（未推送 GHCR）；容器冒烟通过（非 root、强密码 fail-closed、`PASSWORD_FILE`、登录/令牌校验、受保护端点 401、favicon 私网拒绝、壁纸上传/静态访问/恢复默认/非法图片拒绝）。
-- 真实外网 / QWeather 真实凭据未在本次集成验证中重新执行；以上为集成分支验证结果，**不代表当前正式版已包含**；发布前将在目标 tag 上重新执行。
+- 前端：Jest **17/17 通过**；普通生产构建通过；`CI=true` 构建因仓库既有 25 个 ESLint warnings 被当作错误而失败（与 main 基线相同；本版本未新增 warning、未关闭任何规则；作为已知限制记录；普通构建与 Docker 构建不受影响）。
+- Docker：发布前本地构建通过；容器冒烟通过（非 root、强密码 fail-closed、`PASSWORD_FILE`、登录/令牌校验、受保护端点 401、favicon 私网拒绝、壁纸上传/静态访问/恢复默认/非法图片拒绝）。正式镜像由 tag 触发的 GitHub Actions 构建并推送 GHCR。
+- 真实外网 / QWeather 真实凭据 / 浏览器 E2E / 多实例 / 客户环境未在本次发布验证中重新执行；以上为 v2.4.0-zh.4 验证结果。
+- 发布后核对：tag → 发布提交 → GitHub Actions 成功记录 → GHCR 版本镜像与 `latest` digest 一致（详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md) 与 GitHub Release 说明）。
 
 ---
 
@@ -47,7 +50,7 @@
 
 tag `v2.4.0-zh.3` · 上一个正式发布：无（`v2.4.0-zh.2` 为历史开发候选，未创建 tag/Release/镜像）
 
-> **发布记录核对（2026-12）**：`v2.4.0-zh.3` 是当前唯一同时具备 Git tag、GitHub Release 与 GHCR 镜像的正式版本（tag → `0db1890`；GHCR `v2.4.0-zh.3` 与 `latest` 同一 digest）。GitHub Release 的历史 `target_commitish` 字段与 tag 实际提交不一致，以 tag 指向的提交与镜像 digest 为准；详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
+> **发布记录核对（2026-12）**：`v2.4.0-zh.3` 为上一正式版本（2026-10-03 发布；tag → `0db1890`；仍具备 Git tag、GitHub Release 与 GHCR 镜像；自 2026-12-17 起当前正式版本为 `v2.4.0-zh.4`）。GitHub Release 的历史 `target_commitish` 字段与 tag 实际提交不一致，以 tag 指向的提交与镜像 digest 为准；详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 ### 修复
 

@@ -4,16 +4,16 @@
 > An opinionated Chinese fork of Flame: full Simplified-Chinese UI, an independent wallpaper
 > layer, and a server-side **QWeather (和风天气)** provider with **Ed25519 JWT** authentication.
 >
-> **当前正式版本：`v2.4.0-zh.3`** · 基于上游 Flame `v2.4.0`（`3e03c25`）
+> **当前正式版本：`v2.4.0-zh.4`** · 基于上游 Flame `v2.4.0`（`3e03c25`）
 >
-> **项目状态（2026-12）**：项目仍在积极维护。下一版本正在开发与集成验证中，已集成站点图标（Favicon）安全抓取与缓存、壁纸上传/恢复默认，以及登录与部署安全加固等改进；**这些改动尚未包含在当前正式版 `v2.4.0-zh.3` 中，尚未发布**，详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) 的「未发布」章节。当前正式版可继续稳定使用。
+> **项目状态（2026-12）**：项目仍在积极维护。**`v2.4.0-zh.4`（2026-12-17）** 为当前正式版本，包含站点图标（Favicon）自动发现/安全抓取/缓存与手动刷新、壁纸上传/恢复默认，以及登录与部署安全加固（强制强密码、非 root 运行、限流、更严格的静态文件与 SSRF 边界）。历史版本与逐版本说明见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)、[Releases](https://github.com/WillFunniers/Flame-cn/releases) 与 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)；升级注意与已知限制见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 >
 > | 文档 | 说明 |
 > |---|---|
 > | [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) | 本分支更新日志（含升级注意事项） |
 > | [USER-GUIDE.zh-CN.md](USER-GUIDE.zh-CN.md) | 中文使用说明书（面向使用者，逐页讲解界面） |
-> | [docs/UPCOMING.md](docs/UPCOMING.md) | 下一版本（开发中）改进、升级注意与已知限制 |
-> | [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md) | 下一版本的部署边界与安全说明 |
+> | [docs/UPCOMING.md](docs/UPCOMING.md) | v2.4.0-zh.4 升级注意、验证结果与已知限制 |
+> | [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md) | v2.4.0-zh.4 的部署边界与安全说明 |
 > | [SECURITY.md](SECURITY.md) | 安全问题报告方式与安全使用建议 |
 > | [Releases](https://github.com/WillFunniers/Flame-cn/releases) | 正式版本与发行说明 |
 >
@@ -32,7 +32,7 @@
 
 ```bash
 git clone https://github.com/WillFunniers/Flame-cn.git && cd Flame-cn
-git checkout v2.4.0-zh.3
+git checkout v2.4.0-zh.4
 cp .env.example .env.local          # 编辑它，至少设置 FLAME_PASSWORD
 docker compose --env-file .env.local up -d
 # open http://<server-ip>:5005
@@ -49,7 +49,7 @@ export DATA_DIR="$HOME/flame-data" && mkdir -p "$DATA_DIR"
 docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   -e PASSWORD='<set-a-strong-password>' \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 # open http://<server-ip>:5005
 ```
 
@@ -60,12 +60,12 @@ export DATA_DIR="$HOME/flame-data" && mkdir -p "$DATA_DIR"
 podman run -d --name flame-cn -p 5005:5005 \
   -e PASSWORD='<set-a-strong-password>' \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 # open http://<server-ip>:5005
 ```
 
 > **想从源码构建**（改了代码、或想完全离线自建）见 [从源码构建](#从源码构建) 一节；
-> 镜像 `ghcr.io/willfunniers/flame-cn` 由仓库的 GitHub Actions 在打 tag 时自动构建发布（当前已发布镜像为 `v2.4.0-zh.3` 与 `latest`）。
+> 镜像 `ghcr.io/willfunniers/flame-cn` 由仓库的 GitHub Actions 在打 tag 时自动构建发布（当前正式镜像为 `v2.4.0-zh.4` 与 `latest`；上一正式版 `v2.4.0-zh.3` 镜像仍可拉取）。
 
 ---
 
@@ -76,10 +76,37 @@ podman run -d --name flame-cn -p 5005:5005 \
 - 🌤 **和风天气（QWeather）Provider** — 作为**服务端**天气源，支持 **Ed25519 JWT 动态签发**（token 自动缓存与续签），同时保留 API Key 兼容。
 - 🎨 **上游主题机制保持不变** — 16 套内置主题 + 自定义主题编辑器，与上游行为一致，可随时回原版外观。
 - 🔐 **凭据只在服务端** — API Host / Credential ID / JWT / 私钥永不进入浏览器、响应体或前端 bundle。
-- 🧩 **当前正式版零新增依赖** — `v2.4.0-zh.3` 未新增任何 npm 依赖，未改动 `.docker/Dockerfile`、天气数据模型与天气 UI 结构（下一版本的启动方式调整见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
+- 🧩 **零新增依赖** — `v2.4.0-zh.4` 未新增任何 npm 依赖，未改动天气数据模型与天气 UI 结构；为保证非 root 运行调整了启动方式与 `.docker/Dockerfile`（`node /app/bin/start.js`，详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)）。
 - 🐳 **Docker 集成保持上游原样** — 本分支**没有**为 Podman 做 Docker 集成适配（详见 [Configuration](#configuration)）。
 
-> **下一版本（开发中，尚未随 `v2.4.0-zh.3` 发布）**：站点图标（Favicon）自动发现/安全抓取/缓存/手动刷新、壁纸上传与恢复默认、强制强密码与非 root 运行、登录限流与更严格的静态文件边界等。详见 [docs/UPCOMING.md](docs/UPCOMING.md)。
+> **`v2.4.0-zh.4` 新增**：站点图标（Favicon）自动发现/安全抓取/缓存与手动刷新、壁纸上传与恢复默认、生产强密码 fail-closed 与非 root 运行、登录限流与更严格的静态文件/SSRF 边界等。详见下文、[docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) 的 `v2.4.0-zh.4` 章节。
+
+## v2.4.0-zh.4 新功能与使用说明
+
+### 站点图标（Favicon）自动发现与手动刷新
+
+- **自动发现**：为书签/应用解析站点图标；优先页面声明（`<link rel="icon">` / apple-touch-icon / manifest 图标），并回退常见根路径（`/favicon.ico`、`/favicon.png`、`/apple-touch-icon.png`）；只解析 HTML 中的 `<link>` / `<base>`，不执行页面脚本。
+- **安全抓取**：仅允许公网 http/https 地址（拒绝私有/回环/链路本地/多播/保留等 IPv4/IPv6 地址）；DNS 全答案校验并固定到解析出的公网地址（防 DNS 重绑定）；限制重定向次数与每跳重新校验、限制响应大小与超时；请求 `Accept-Encoding: identity` 并拒绝压缩响应（防压缩绕过体积限制）；不引入 axios/fetch 等额外服务端网络库。
+- **内容寻址缓存**：图标按 SHA-256 内容寻址保存到 `DATA_DIR/uploads/favicons/`；带容量/文件数上限与过期清理；重复解析不重复下载。
+- **手动图标优先级**：书签若已手动设置图标（不是自动缓存图标），自动刷新不会覆盖；需要覆盖时由刷新操作显式传 `force=true`。
+- **刷新接口**：`POST /api/bookmarks/:id/favicon/refresh`（需登录；只使用书签已保存的 URL，请求体不接受自填 URL，可含 `force`）；`POST /api/favicons/resolve`（需登录；仅解析并缓存，不写数据库）。两者均受登录认证、限流（每来源 IP 10 次/分钟）与并发上限（4）约束；限流/并发为进程内实现，仅保证单实例语义。
+- **界面**：书签/应用图标可在编辑表单中预览与手动刷新；缓存图标随 `DATA_DIR` 持久化。
+
+### 壁纸上传 / 替换 / 恢复默认
+
+- 在 **设置 → 主题 → 背景图片** 中：选择本地图片并预览、上传/替换壁纸、一键恢复默认；显示加载/成功/失败状态，图片加载失败时回退。
+- **仅接受 PNG / JPEG / WebP**（校验文件头 magic 与图像尺寸/结构）；单文件上限 10 MiB；单边 ≤8192 px、总像素 ≤40×1024×1024。
+- 固定保存到 `DATA_DIR/uploads/wallpaper.png`；写入使用临时文件 + 原子替换，失败时保留旧壁纸；删除/恢复默认只影响壁纸文件，不影响书签、主题或数据库。
+- `GET /api/wallpaper` 返回壁纸是否存在/格式/尺寸等非敏感元数据；上传与删除需要登录。壁纸与主题配色保持解耦，切换主题不会破坏壁纸。
+
+### 认证与安全加固
+
+- **生产强密码 fail-closed**：`FLAME_PASSWORD` / `PASSWORD` 未设置、为空或为已知占位符（`flame_password`、`please-change-me`）时生产容器拒绝启动；支持 `PASSWORD_FILE` 与 Docker secret（`/run/secrets/PASSWORD` 等）。
+- **非 root 运行**：容器以 UID/GID 1000 运行；启动时仅做必要的 `/app/data`、`/app/public` 权限准备后降权；QWeather 私钥/密码文件需对 UID 1000 可读（见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)）。
+- **登录限流**：每来源 IP 10 次/分钟（进程内，单实例）；登录密码比较使用常量时间比较，登录时长参数经白名单校验（最长 365 天）。
+- **静态文件边界**：`/uploads/favicons/` 专用守卫先于通用静态处理，拒绝编码斜杠、点段、符号链接与非法文件名。
+- **JWT 与会话**：仍使用 `process.env.SECRET`（HS256）签发/校验；优先级为 Docker secret（`/run/secrets`）> 显式 `SECRET` 环境变量 > `data/.secret`（自动生成并持久化）；不会自动读取历史/旧密钥。修改密码不会使既有 token 立即失效；如需全部会话失效，请停止服务后轮换 `data/.secret`（所有用户需重新登录）。
+- **退出**：SIGTERM/SIGINT 优雅退出并带 5 秒强制退出兜底（建议 `docker stop --time 10` 或更长）。
 
 ## Requirements
 
@@ -105,7 +132,7 @@ Docker 与 Podman **任选其一**：完整命令见 [Docker](#docker) 与 [Podm
 ```bash
 git clone https://github.com/WillFunniers/Flame-cn.git
 cd Flame-cn
-git checkout v2.4.0-zh.3        # 用 tag 固定版本，不要用 main / feature 分支
+git checkout v2.4.0-zh.4        # 用 tag 固定版本，不要用 main / feature 分支
 ```
 
 ### 2. 准备数据目录（持久化，**不要删**）
@@ -121,13 +148,13 @@ mkdir -p "$DATA_DIR"
 
 ```bash
 # Docker
-docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 
 # Podman（需要 --network=host 才能正常拉 npm 包）
-podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 ```
 
-- 当前正式版构建使用的是**仓库内未修改的** `.docker/Dockerfile`（下一版本会调整启动方式，详见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
+- `v2.4.0-zh.4` 为保证非 root 运行调整了启动方式（`node /app/bin/start.js`）与 `.docker/Dockerfile`；依赖、天气数据模型与天气 UI 结构未改（详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)）。
 - `--network=host` 只有 Podman 需要；Docker 直接构建即可。
 
 ### 4. 启动容器
@@ -137,14 +164,14 @@ podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
 docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   -e PASSWORD='换成你自己的强密码' \
   -v "$DATA_DIR":/app/data \
-  flame-cn:v2.4.0-zh.3
+  flame-cn:v2.4.0-zh.4
 
 # Podman
 podman run -d --name flame-cn -p 5005:5005 \
   -e PASSWORD='换成你自己的强密码' \
   -v "$DATA_DIR":/app/data \
   --restart unless-stopped \
-  flame-cn:v2.4.0-zh.3
+  flame-cn:v2.4.0-zh.4
 ```
 
 ### 5. 打开界面
@@ -161,7 +188,7 @@ http://<这台主机的IP>:5005
 
 ## Docker
 
-镜像已发布在 **`ghcr.io/willfunniers/flame-cn`**，由仓库的 GitHub Actions 在打 tag 时自动构建（当前仅 `v2.4.0-zh.3` 与 `latest` 可用）。
+镜像已发布在 **`ghcr.io/willfunniers/flame-cn`**，由仓库的 GitHub Actions 在打 tag 时自动构建（当前正式镜像为 `v2.4.0-zh.4` 与 `latest`；上一正式版 `v2.4.0-zh.3` 仍可拉取）。
 所以**默认不需要源码、不需要本地构建** —— 下面三种方式任选。
 
 ### 面板部署：Arcane / Portainer / Dockge（最省事）
@@ -179,7 +206,7 @@ http://<这台主机的IP>:5005
 ```yaml
 services:
   flame-cn:
-    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
     container_name: flame-cn
     restart: unless-stopped
     ports:
@@ -212,11 +239,11 @@ services:
 | **Portainer** | Stack → Environment variables |
 | **Dockge** | 项目目录里的 `.env` |
 
-> **关于「版本」**：镜像地址后面的 `v2.4.0-zh.3` 就是版本 tag，也可以写 `latest`（跟随最新正式版）。
+> **关于「版本」**：镜像地址后面的 `v2.4.0-zh.4` 就是版本 tag，也可以写 `latest`（跟随最新正式版）。
 > 可用 tag 见 [Releases](#releases)。**换版本 = 改这一行**，别写 `${...}`。
 >
 > **想要更省事**：Arcane 等面板还有 **Git Sync**（直接从 git 仓库同步项目）。这时你可以把仓库地址、
-> tag `v2.4.0-zh.3` 和 compose 路径 `compose.yaml` 填进去，面板自己 clone —— 但这只在你想让面板
+> tag `v2.4.0-zh.4` 和 compose 路径 `compose.yaml` 填进去，面板自己 clone —— 但这只在你想让面板
 > 管理源码时才需要；只想跑服务的话，**用上面的镜像方式就够了**。
 >
 > 面板用户请把数据目录设成**绝对路径**（如 `/srv/flame-data`），避免面板工作目录不同导致数据落到意外位置。
@@ -228,7 +255,7 @@ services:
 ```bash
 git clone https://github.com/WillFunniers/Flame-cn.git
 cd Flame-cn
-git checkout v2.4.0-zh.3
+git checkout v2.4.0-zh.4
 
 cp .env.example .env.local        # 编辑 .env.local，至少把 FLAME_PASSWORD 改成强密码
 docker compose --env-file .env.local up -d
@@ -273,16 +300,16 @@ docker compose --env-file .env.local up -d        # 改配置 / 换 tag 后重�
 ```bash
 git clone https://github.com/WillFunniers/Flame-cn.git
 cd Flame-cn
-git checkout v2.4.0-zh.3
+git checkout v2.4.0-zh.4
 
-docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 ```
 
-用 compose 的话，把 [`compose.yaml`](compose.yaml) 里的 `image:` 换成 `flame-cn:v2.4.0-zh.3`，
+用 compose 的话，把 [`compose.yaml`](compose.yaml) 里的 `image:` 换成 `flame-cn:v2.4.0-zh.4`，
 再取消 `build:` 两行的注释，然后 `docker compose up -d --build`。
 
 > 只有 Podman 构建时需要额外加 `--network=host`，Docker 不需要。
-> 当前正式版构建用的是仓库内**未修改**的 `.docker/Dockerfile`；下一版本启动方式调整见 [docs/UPCOMING.md](docs/UPCOMING.md)。
+> `v2.4.0-zh.4` 使用新的非 root 启动方式（`node /app/bin/start.js`）与相应的 `.docker/Dockerfile`；详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 
 ### 运行已发布镜像（不用 compose）
 
@@ -294,10 +321,10 @@ docker run -d --name flame-cn -p 5005:5005 \
   --restart unless-stopped \
   -e PASSWORD='换成你自己的强密码' \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 ```
 
-自己构建了镜像的话，把最后的镜像名换成 `flame-cn:v2.4.0-zh.3` 即可。
+自己构建了镜像的话，把最后的镜像名换成 `flame-cn:v2.4.0-zh.4` 即可。
 
 ### docker compose（自己写最小 compose）
 
@@ -306,7 +333,7 @@ docker run -d --name flame-cn -p 5005:5005 \
 ```yaml
 services:
   flame-cn:
-    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
     container_name: flame-cn
     restart: unless-stopped
     ports:
@@ -332,7 +359,7 @@ Flame 支持 `PASSWORD_FILE`，也支持读取 `/run/secrets`：
 ```yaml
 services:
   flame-cn:
-    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+    image: ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
     container_name: flame-cn
     restart: unless-stopped
     ports:
@@ -380,19 +407,19 @@ docker compose --env-file .env.local up -d
 
 ```bash
 # docker run：
-docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 docker rm -f flame-cn
 docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   -e PASSWORD='你的密码' \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 ```
 
 从源码构建的镜像则先更新源码再重新构建：
 
 ```bash
-cd Flame-cn && git fetch --tags && git checkout v2.4.0-zh.3
-docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+cd Flame-cn && git fetch --tags && git checkout v2.4.0-zh.4
+docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 ```
 
 > **`DATA_DIR` 始终不变** —— 升级只换镜像与容器。数据库迁移由 Flame 启动时自动完成。
@@ -434,7 +461,7 @@ cat > ~/.config/containers/systemd/flame-cn.container <<'EOF'
 Description=Flame-cn self-hosted start page
 
 [Container]
-Image=flame-cn:v2.4.0-zh.3
+Image=flame-cn:v2.4.0-zh.4
 ContainerName=flame-cn
 PublishPort=5005:5005
 Environment=PASSWORD=换成你自己的强密码
@@ -576,7 +603,7 @@ docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   --env-file ~/qweather/qweather.env \
   -v ~/qweather/ed25519-private.pem:/run/secrets/qweather_ed25519.pem:ro \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 ```
 
 > 不要用 `-e QWEATHER_...=值` 逐个传 —— 那样凭据会明文出现在 `ps`、`docker inspect` 和 shell 历史里。
@@ -666,12 +693,12 @@ docker compose --env-file .env.local up -d
 `docker run` 用户：
 
 ```bash
-docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 docker rm -f flame-cn
 docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   -e PASSWORD='你的密码' \
   -v "$DATA_DIR":/app/data \
-  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+  ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 ```
 
 ### 从源码构建（需要源码）
@@ -679,12 +706,12 @@ docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
 ```bash
 cd Flame-cn
 git fetch --tags
-git checkout v2.4.0-zh.3        # 换成目标版本
+git checkout v2.4.0-zh.4        # 换成目标版本
 
 # Docker
-docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+docker build -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 # Podman（--network=host 才能拉 npm 包）
-podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.3 .
+podman build --network=host -f .docker/Dockerfile -t flame-cn:v2.4.0-zh.4 .
 
 # 然后用新镜像重建容器（compose 用户：docker compose up -d --build）
 docker rm -f flame-cn
@@ -693,21 +720,31 @@ docker run -d --name flame-cn -p 5005:5005 --restart unless-stopped \
   --env-file ~/qweather/qweather.env \
   -v ~/qweather/ed25519-private.pem:/run/secrets/qweather_ed25519.pem:ro \
   -v "$DATA_DIR":/app/data \
-  flame-cn:v2.4.0-zh.3
+  flame-cn:v2.4.0-zh.4
 ```
 
 **清理旧镜像（可选，只删镜像不删数据）：**
 
 ```bash
-docker rmi flame-cn:v2.4.0-zh.2      # Docker
-podman rmi flame-cn:v2.4.0-zh.2      # Podman
+docker rmi flame-cn:v2.4.0-zh.3      # Docker（示例：清理旧的本地构建镜像）
+podman rmi flame-cn:v2.4.0-zh.3      # Podman
 ```
 
 > **升级前请先读 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) 的「升级注意」。**
-> 例如 `v2.4.0-zh.2`/`zh.3` 起 `QWEATHER_AUTH_MODE` 变为**必填**：老配置只有 `QWEATHER_API_KEY`
+> 例如自 `v2.4.0-zh.3`（正式版）起 `QWEATHER_AUTH_MODE` 变为**必填**：老配置只有 `QWEATHER_API_KEY`
 > 时会显示「未配置」，补上 `QWEATHER_AUTH_MODE=api-key` 即可恢复。这类问题**只影响天气功能**。
 
 数据目录中的数据库由 Flame 自动迁移，正常升级无需手工操作。
+
+### 升级到 `v2.4.0-zh.4`（从 `v2.4.0-zh.3` 或更早版本）
+
+1. **备份数据目录**：升级前建议停止/暂停写入并备份 `DATA_DIR`（含 `db.sqlite`、`uploads/`、`config.json`、`.secret` 等）。升级不删除数据目录；**不要删除或重建 `DATA_DIR`**。
+2. **设置强密码**：`v2.4.0-zh.4` 生产模式要求显式强密码（`FLAME_PASSWORD`/`PASSWORD`，或通过 `PASSWORD_FILE`/Docker secret 提供）；缺失/空/占位符会拒绝启动（fail-closed）。
+3. **数据目录与权限**：新版本以 UID/GID 1000 运行；启动时会调整 `/app/data`、`/app/public` 权限。请确保宿主机 `DATA_DIR` 可写，QWeather 私钥/密码文件对 UID 1000 可读（如 `chown 1000:1000` + `chmod 600`，或 `chmod 644` + 只读挂载）。
+4. **更换镜像 tag**：将 compose/面板中的 `image:` 改为 `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4`（或固定 digest）；面板用户保持字面量 tag（不要用变量插值）。拉取并重建容器：`docker compose pull && docker compose up -d`（或面板重新部署）。
+5. **首次启动迁移**：数据库结构未变（启动时自动执行既有迁移）；Favicon 缓存在 `DATA_DIR/uploads/favicons/`，壁纸在 `DATA_DIR/uploads/wallpaper.png`；既有书签/主题/设置保留。
+6. **验证**：容器状态正常、`/api/config` 可访问、登录成功、书签/壁纸/天气/设置正常；如启用 QWeather，检查 `GET /api/weather/status`。
+7. **回滚**：将镜像 tag 改回上一版本（如 `v2.4.0-zh.3` 或记录的 digest）并重建容器；如升级过程异常且确认数据受影响，使用升级前备份恢复 `DATA_DIR` 后再启动旧镜像。旧版本不具备 Favicon/壁纸管理与强密码 fail-closed 等新行为；回滚后仍建议尽快重新升级。**回滚仅针对本次升级，不改变 GHCR 上的发布制品。**
 
 ## Backup / Data
 
@@ -753,35 +790,39 @@ docker start flame-cn           # Podman 用户换成：podman start flame-cn
 
 ## 已知限制
 
-- **当前正式版 `v2.4.0-zh.3`**：不包含下一版本改进；站点图标（Favicon）自动发现与壁纸上传/恢复默认功能尚不可用（壁纸目前通过数据目录 `uploads/wallpaper.png` 提供）。
+- **前端 `CI=true` 构建（既有基线限制）**：仓库主分支既有 25 个 ESLint warnings 会被 `CI=true` 视为错误，导致 `CI=true npm run build` 失败；`v2.4.0-zh.4` 未新增 warning、未关闭任何 ESLint 规则。普通 `npm run build` 与 Docker 构建正常；当前发布流程不使用 `CI=true` 构建，如需启用请另行清理既有 lint 告警。
+- **本次未重跑的验证范围**：真实外网第三方站点 Favicon 抓取、真实 QWeather 凭据/API、浏览器 E2E、多实例部署及客户环境升级未在本次发布验证中重新执行（不宣称已验证）。TLS/HTTPS 的 26 项自动化用例含测试私钥 fixture，不随公开仓库发布、公开 CI 不运行；本地隔离运行通过（见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) `v2.4.0-zh.4` 验证节）。
 - **登录会话**：JWT 无服务端撤销列表；修改密码不会使已签发 token 立即失效。如需强制所有会话失效，请停止服务后轮换 `data/.secret`，用户需重新登录。
-- **限流/并发**：下一版本中站点图标与登录限流为进程内实现（单实例）；多实例/多副本不共享限流桶，详见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
+- **限流/并发**：站点图标与登录限流为进程内实现（单实例）；多实例/多副本不共享限流桶，反向代理后可能共用同一限流桶，详见 [docs/DEPLOYMENT-LIMITS.md](docs/DEPLOYMENT-LIMITS.md)。
 - **QWeather**：需使用专属 API Host 与有效凭据；详见 [QWeather](#qweather) 章节。
-- **升级**：升级到下一版本前必须显式设置强密码、确认数据目录与 QWeather 私钥权限（详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)）。
+- **升级**：升级到 `v2.4.0-zh.4` 前必须显式设置强密码、确认数据目录与 QWeather 私钥对 UID 1000 可读，并建议备份 `DATA_DIR`（详见 [docs/UPCOMING.md](docs/UPCOMING.md) 与 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)）。
+- **Docker 集成 / Podman**：本分支未为 Podman 适配 Docker 集成（Docker 自动发现功能在 Podman 下不生效）。
 
 ## Releases
 
 | 版本 | 说明 |
 |---|---|
-| **`v2.4.0-zh.3`** | **当前正式版本。** 修复真实和风天气 API 响应格式不匹配（天气显示 0°C 的问题），已在真实专属 API Host + 真实 JWT 凭据下完成 HTTP 200 验证 |
-| `v2.4.0-zh.2` | 历史上的开发候选版本（2026-09-30 记录）；**未创建对应 Git tag、GitHub Release 或 GHCR 镜像**，不作为正式发布版本 |
+| **`v2.4.0-zh.4`** | **当前正式版本（2026-12-17）。** 新增站点图标（Favicon）自动发现/安全抓取/缓存与手动刷新、壁纸上传/恢复默认、生产强密码 fail-closed、非 root 运行、登录限流与静态/SSRF 安全加固；启动方式调整为 `bin/start.js`（非 root）。已知限制见上文 |
+| `v2.4.0-zh.3` | 历史正式版本（2026-10-03）。修复真实和风天气 API 响应格式不匹配（天气显示 0°C 的问题）；旧启动方式（root），不含 Favicon/壁纸管理功能 |
+| `v2.4.0-zh.2` | 历史开发候选（2026-09-30 记录）；**未创建对应 Git tag、GitHub Release 或 GHCR 镜像**，不作为正式发布版本 |
 | `v2.4.0-zh.1` | 中文界面 + 独立壁纸层 + 上游主题机制恢复；Git tag 存在，但 GHCR 无对应镜像 |
 
-> **发布记录核对**：当前同时具备 Git tag、GitHub Release 与 GHCR 镜像的正式版本只有 `v2.4.0-zh.3`；`v2.4.0-zh.2` 为历史开发候选（无 tag/Release/镜像），`v2.4.0-zh.1` 仅有 tag。详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
+> **发布记录核对**：当前同时具备 Git tag、GitHub Release 与 GHCR 镜像的正式版本为 `v2.4.0-zh.4`（2026-12-17）与 `v2.4.0-zh.3`；`v2.4.0-zh.2` 为历史开发候选（无 tag/Release/镜像），`v2.4.0-zh.1` 仅有 tag。详见 [docs/RELEASE-RECORDS.md](docs/RELEASE-RECORDS.md)。
 
 ### 容器镜像
 
-打 tag 会触发 GitHub Actions 自动构建并发布镜像到 GitHub Container Registry（当前正式镜像为 `v2.4.0-zh.3`；较早版本无 GHCR 镜像）：
+打 tag 会触发 GitHub Actions 自动构建并发布镜像到 GitHub Container Registry（当前正式镜像为 `v2.4.0-zh.4`；上一正式版 `v2.4.0-zh.3` 仍可拉取；zh.2/zh.1 无 GHCR 镜像）：
 
 | 镜像 tag | 对应 |
 |---|---|
-| `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3` | 当前正式版本（**推荐用这个**） |
-| `ghcr.io/willfunniers/flame-cn:latest` | 跟随最新的 `v*` tag |
+| `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4` | 当前正式版本（**推荐用这个**） |
+| `ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3` | 上一正式版本（仍可拉取；升级前可用于回滚） |
+| `ghcr.io/willfunniers/flame-cn:latest` | 跟随最新正式版本（当前为 `v2.4.0-zh.4`） |
 
-> 当前 GHCR 仅提供 `v2.4.0-zh.3` 与 `latest`（两者指向同一 digest）；`v2.4.0-zh.2` 与 `v2.4.0-zh.1` 无可拉取镜像。
+> GHCR 提供 `v2.4.0-zh.4`、`v2.4.0-zh.3` 与 `latest`（`latest` 与当前正式版本 `v2.4.0-zh.4` 指向同一 digest）；`v2.4.0-zh.2` 与 `v2.4.0-zh.1` 无可拉取镜像。
 
 ```bash
-docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
+docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.4
 ```
 
 **从源码安装请始终使用 tag**（`main` 与 `feature/zh-anime` 是开发分支，**不是**安装入口）：
@@ -790,7 +831,7 @@ docker pull ghcr.io/willfunniers/flame-cn:v2.4.0-zh.3
 git clone https://github.com/WillFunniers/Flame-cn.git
 cd Flame-cn
 git fetch --tags
-git checkout v2.4.0-zh.3
+git checkout v2.4.0-zh.4
 ```
 
 - 最新正式版本与发行说明：<https://github.com/WillFunniers/Flame-cn/releases>
@@ -802,7 +843,7 @@ git checkout v2.4.0-zh.3
 - 上游项目：[pawelmalak/flame](https://github.com/pawelmalak/flame)（本项目基于其 `v2.4.0` / `3e03c25`）
 - 上游官方镜像：`pawelmalak/flame`（原版，**不含**中文界面与 QWeather）
 - 本分支镜像：`ghcr.io/willfunniers/flame-cn`
-- 本分支目的：在不破坏上游结构的前提下提供中文界面、独立壁纸与和风天气支持。为了让上游同步保持容易，**当前正式版 `v2.4.0-zh.3`** 未修改 `.docker/Dockerfile`、`package.json` 依赖、天气数据模型与天气 UI 结构；下一版本为保证非 root 运行会调整启动方式与 `.docker/Dockerfile`（详见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
+- 本分支目的：在不破坏上游结构的前提下提供中文界面、独立壁纸与和风天气支持。为了让上游同步保持容易，**`v2.4.0-zh.4`** 未新增 npm 依赖、未改天气数据模型与天气 UI 结构；为保证非 root 运行调整了启动方式与 `.docker/Dockerfile`（`node /app/bin/start.js`，详见 [docs/UPCOMING.md](docs/UPCOMING.md)）。
 - 许可证：见 [LICENSE.md](LICENSE.md)（MIT，沿用上游）
 - 第三方素材说明：[THIRD-PARTY-ASSETS.md](THIRD-PARTY-ASSETS.md)
 
